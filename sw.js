@@ -3,6 +3,10 @@
 // arrière-plan quand le réseau répond (la nouvelle version sert au chargement suivant).
 const CACHE = 'nostalgia-129-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// Le navigateur range les caches par site, pas par dossier : sur yrodill.github.io, Nostalgia les
+// partage avec les autres jeux publiés à la même adresse (Gemling Towers). Au ménage, on ne supprime
+// donc que nos propres anciens caches, jamais ceux d'un voisin.
+const PREFIX = 'nostalgia-';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES).catch(() => undefined)));
@@ -10,7 +14,8 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
+  const stale = (k) => k.startsWith(PREFIX) && k !== CACHE;
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter(stale).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 
