@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#151b2e" />
+    <meta name="theme-color" content="#2b2119" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -15,28 +15,28 @@
       mêmes couleurs (src/ui/charte.css, pas encore chargée ici), à changer ensemble.
     -->
     <script>
-      // Thème choisi par le joueur (src/ui/theme.ts), connu avant le premier dessin.
+      // Ambiance choisie par le joueur (src/ui/theme.ts), connu avant le premier dessin.
       try {
-        document.documentElement.dataset.theme = localStorage.getItem('nostalgia.theme') === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = localStorage.getItem('nostalgia.theme') === 'pierre' ? 'pierre' : 'bois';
       } catch (e) {}
     </script>
     <style>
-      :root { --bt-bg: #151b2e; --bt-side: #1f2840; --bt-line: #46557a; --bt-text: #eef1fa; --bt-soft: #b4bdd8; --bt-gold: #f4b942; --bt-track: #0e1322; }
-      :root[data-theme='light'] { --bt-bg: #dce3f1; --bt-side: #e9eef9; --bt-line: #aebbd8; --bt-text: #151b2e; --bt-soft: #46557a; --bt-gold: #8a5200; --bt-track: #c0cbe3; }
+      :root { --bt-bg: #2b2119; --bt-side: #34291f; --bt-line: #5d4a37; --bt-text: #f4ead6; --bt-soft: #d6c6a9; --bt-gold: #d9b160; --bt-track: #17100b; }
+      :root[data-theme='pierre'] { --bt-bg: #2e312a; --bt-side: #363a31; --bt-line: #5b6250; --bt-text: #f1f1e4; --bt-soft: #d3d7c4; --bt-gold: #d8bb6c; --bt-track: #191b15; }
       html, body { margin: 0; height: 100%; background: var(--bt-bg); }
       .bt-screen {
         position: fixed; inset: 0; z-index: 100000; overflow-y: auto; display: grid; grid-template-columns: clamp(340px, 35vw, 500px) 1fr;
-        background: var(--bt-side); color: var(--bt-text); font: 400 14px/20px Verdana, Geneva, Tahoma, sans-serif;
+        background: var(--bt-side); color: var(--bt-text); font: 400 14px/20px 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       }
       .bt-screen * { box-sizing: border-box; }
-      .bt-col { display: flex; flex-direction: column; padding: 44px 48px 28px; background: var(--bt-bg); border-right: 2px solid var(--bt-line); }
-      .bt-title { font: 700 clamp(44px, 4.2vw, 60px) / 1.1 Georgia, 'Times New Roman', serif; color: var(--bt-gold); }
+      .bt-col { display: flex; flex-direction: column; padding: 44px 48px 28px; background: var(--bt-bg); border-right: 1px solid var(--bt-line); }
+      .bt-title { font: 400 clamp(44px, 4.2vw, 60px) / 1.1 Georgia, 'Times New Roman', serif; color: var(--bt-gold); }
       .bt-sub { color: var(--bt-soft); }
       .bt-status { margin-top: 28px; }
       .bt-bar { position: relative; height: 10px; margin-top: 8px; border-radius: 5px; background: var(--bt-track); overflow: hidden; }
-      .bt-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 30%; border-radius: 5px; background: #f4b942; animation: bt-slide 1.4s ease-in-out infinite; }
+      .bt-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 30%; border-radius: 5px; background: var(--bt-gold); animation: bt-slide 1.4s ease-in-out infinite; }
       @keyframes bt-slide { from { left: -30%; } to { left: 100%; } }
-      .bt-tip { align-self: end; max-width: 620px; margin: 32px; padding: 16px 20px; border: 2px solid var(--bt-line); border-radius: 12px; background: var(--bt-bg); }
+      .bt-tip { align-self: end; max-width: 620px; margin: 32px; padding: 16px 20px; border: 1px solid var(--bt-line); border-radius: 12px; background: var(--bt-bg); }
       .bt-tip b { color: var(--bt-gold); }
       .bt-tip-text { margin-top: 6px; font-size: 15px; line-height: 22px; }
       @media (max-width: 700px), (max-height: 520px) {
@@ -47,8 +47,8 @@
       }
       @media (prefers-reduced-motion: reduce) { .bt-bar i { animation: none; width: 100%; opacity: 0.35; } }
     </style>
-    <script type="module" crossorigin src="./assets/index-CtG-x_nw.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BSB8tBd9.css">
+    <script type="module" crossorigin src="./assets/index-CEN8Mq4z.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BUypdAh_.css">
   </head>
   <body>
     <div id="boot" class="bt-screen" role="dialog" aria-label="Chargement de Nostalgia">
