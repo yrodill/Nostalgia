@@ -3,107 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#5a3a1c" />
+    <meta name="theme-color" content="#151b2e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Nostalgia 1.29</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥚</text></svg>" />
     <!--
-      Écran de chargement : écrit ici, et pas dans le code du jeu, pour s'afficher dès les premiers octets de la
-      page, pendant que le reste (près de 17 Mo d'images) arrive. src/ui/loading.ts prend la suite : vraie barre de
-      progression pendant le décodage des planches, puis bouton « Entrer dans Nostalgia ».
-      Même habillage que l'écran d'accueil (src/ui/welcome.css) : paysage de nuit et carte parchemin.
+      Écran d'attente : écrit ici, et pas dans le code du jeu, pour s'afficher dès les premiers octets de la page,
+      pendant que le reste arrive. L'écran de connexion (src/ui/welcome.ts) prend ensuite sa place : même colonne,
+      mêmes couleurs (src/ui/charte.css, pas encore chargée ici), à changer ensemble.
     -->
+    <script>
+      // Thème choisi par le joueur (src/ui/theme.ts), connu avant le premier dessin.
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('nostalgia.theme') === 'light' ? 'light' : 'dark';
+      } catch (e) {}
+    </script>
     <style>
-      html, body { margin: 0; height: 100%; background: #1d1912; }
+      :root { --bt-bg: #151b2e; --bt-side: #1f2840; --bt-line: #46557a; --bt-text: #eef1fa; --bt-soft: #b4bdd8; --bt-gold: #f4b942; --bt-track: #0e1322; }
+      :root[data-theme='light'] { --bt-bg: #dce3f1; --bt-side: #e9eef9; --bt-line: #aebbd8; --bt-text: #151b2e; --bt-soft: #46557a; --bt-gold: #8a5200; --bt-track: #c0cbe3; }
+      html, body { margin: 0; height: 100%; background: var(--bt-bg); }
       .bt-screen {
-        position: fixed; inset: 0; z-index: 100000; background: #1d1912; overflow-y: auto;
-        display: flex; flex-direction: column; align-items: center;
-        padding: 36px 16px 28px; gap: 22px; box-sizing: border-box;
-        font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 13px; color: #2d2318;
-        transition: opacity 0.35s ease;
+        position: fixed; inset: 0; z-index: 100000; overflow-y: auto; display: grid; grid-template-columns: clamp(340px, 35vw, 500px) 1fr;
+        background: var(--bt-side); color: var(--bt-text); font: 400 14px/20px Verdana, Geneva, Tahoma, sans-serif;
       }
-      .bt-screen.bt-out { opacity: 0; pointer-events: none; }
       .bt-screen * { box-sizing: border-box; }
-      .bt-bg { position: fixed; inset: 0; pointer-events: none; }
-      .bt-bg svg { width: 100%; height: 100%; }
-      .bt-head { position: relative; text-align: center; }
-      .bt-title {
-        font-family: Georgia, 'Times New Roman', serif; font-variant: small-caps; font-weight: bold;
-        font-size: clamp(42px, 9vw, 64px); letter-spacing: 4px; color: #ffd27a; text-shadow: 0 3px 0 #5b2f08; line-height: 1;
-      }
-      .bt-sub { margin-top: 8px; font-size: 12px; letter-spacing: 3px; color: #c9b48a; }
-      .bt-card {
-        position: relative; width: min(440px, 100%); background: #e9e0c6; border: 3px solid #5b4630; border-radius: 12px;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); padding: 20px 28px 24px; display: flex; flex-direction: column; gap: 16px;
-      }
-      .bt-tip { min-height: 92px; border-bottom: 1px solid #c9b48a; padding-bottom: 14px; }
-      .bt-tip-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-      .bt-tip-label { font-size: 11px; font-weight: bold; letter-spacing: 2px; color: #b9601a; }
-      .bt-next {
-        border: 0; background: none; padding: 2px 4px; font: inherit; font-size: 11px; color: #6b5638; cursor: pointer;
-        text-decoration: underline; text-underline-offset: 2px;
-      }
-      .bt-next:hover { color: #2d2318; }
-      .bt-tip-text { font-family: Georgia, 'Times New Roman', serif; font-size: 15px; line-height: 1.45; transition: opacity 0.25s ease; }
-      .bt-tip-text.bt-fade { opacity: 0; }
-      .bt-tip-text b { color: #5b2f08; }
-      .bt-bar { position: relative; height: 14px; border-radius: 7px; background: #d6c9a4; border: 2px solid #5b4630; overflow: hidden; }
-      .bt-fill {
-        position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 5px;
-        background: linear-gradient(#f5a54c, #e8892a); transition: width 0.25s ease;
-      }
-      .bt-bar.bt-wait .bt-fill { width: 30%; animation: bt-slide 1.4s ease-in-out infinite; }
+      .bt-col { display: flex; flex-direction: column; padding: 44px 48px 28px; background: var(--bt-bg); border-right: 2px solid var(--bt-line); }
+      .bt-title { font: 700 clamp(44px, 4.2vw, 60px) / 1.1 Georgia, 'Times New Roman', serif; color: var(--bt-gold); }
+      .bt-sub { color: var(--bt-soft); }
+      .bt-status { margin-top: 28px; }
+      .bt-bar { position: relative; height: 10px; margin-top: 8px; border-radius: 5px; background: var(--bt-track); overflow: hidden; }
+      .bt-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 30%; border-radius: 5px; background: #f4b942; animation: bt-slide 1.4s ease-in-out infinite; }
       @keyframes bt-slide { from { left: -30%; } to { left: 100%; } }
-      .bt-status { display: flex; justify-content: space-between; margin-top: -8px; font-size: 12px; color: #6b5638; }
-      .bt-enter {
-        height: 48px; border: 2px solid #7a3f0e; border-radius: 7px; background: #e8892a; color: #2a1605;
-        font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: bold; letter-spacing: 0.5px; cursor: pointer;
+      .bt-tip { align-self: end; max-width: 620px; margin: 32px; padding: 16px 20px; border: 2px solid var(--bt-line); border-radius: 12px; background: var(--bt-bg); }
+      .bt-tip b { color: var(--bt-gold); }
+      .bt-tip-text { margin-top: 6px; font-size: 15px; line-height: 22px; }
+      @media (max-width: 700px), (max-height: 520px) {
+        .bt-screen { display: flex; flex-direction: column; background: var(--bt-bg); }
+        .bt-col { padding: 18px 16px; border: 0; }
+        .bt-title { font-size: 42px; }
+        .bt-tip { align-self: stretch; margin: auto 16px 16px; }
       }
-      .bt-enter:hover:not(:disabled) { background: #f29a3f; }
-      .bt-enter:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
-      .bt-enter:disabled { opacity: 0.45; cursor: default; }
-      @media (prefers-reduced-motion: reduce) {
-        .bt-bar.bt-wait .bt-fill { animation: none; width: 100%; opacity: 0.35; }
-      }
+      @media (prefers-reduced-motion: reduce) { .bt-bar i { animation: none; width: 100%; opacity: 0.35; } }
     </style>
-    <script type="module" crossorigin src="./assets/index-Bx1QHlH2.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-htpU3DBL.css">
+    <script type="module" crossorigin src="./assets/index-06DoBzSP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-O6_rackB.css">
   </head>
   <body>
     <div id="boot" class="bt-screen" role="dialog" aria-label="Chargement de Nostalgia">
-      <div class="bt-bg" aria-hidden="true">
-        <svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMax slice">
-          <circle cx="1040" cy="130" r="46" fill="#f3e2b0" opacity="0.85" />
-          <g fill="#f6efdb"><circle cx="180" cy="90" r="2" /><circle cx="320" cy="170" r="1.5" /><circle cx="860" cy="70" r="2" /><circle cx="1180" cy="260" r="1.5" /><circle cx="560" cy="60" r="1.5" /><circle cx="90" cy="300" r="1.5" /></g>
-          <path d="M0 560 Q160 480 320 540 T640 520 T960 500 T1280 540 V800 H0Z" fill="#2c241a" />
-          <path d="M0 640 Q200 580 420 630 T860 610 T1280 620 V800 H0Z" fill="#3b2c1d" />
-          <path d="M140 600 l18 -40 l18 40 z M180 612 l14 -30 l14 30z M1060 590 l20 -46 l20 46z M1100 604 l15 -32 l15 32z" fill="#241c13" />
-          <rect x="980" y="560" width="46" height="40" fill="#241c13" /><path d="M972 562 l31 -26 l31 26z" fill="#241c13" /><rect x="996" y="576" width="10" height="10" fill="#ffd27a" opacity="0.8" />
-        </svg>
-      </div>
-      <div class="bt-head">
+      <div class="bt-col">
         <div class="bt-title">Nostalgia</div>
-        <div class="bt-sub">1.29 · LE VILLAGE VOUS ATTEND</div>
+        <div class="bt-sub">Le village t’attend.</div>
+        <div class="bt-status" id="boot-status">Chargement du jeu…</div>
+        <div class="bt-bar" role="progressbar" aria-labelledby="boot-status"><i></i></div>
       </div>
-      <div class="bt-card">
-        <div class="bt-tip">
-          <div class="bt-tip-head">
-            <span class="bt-tip-label">ASTUCE</span>
-            <button type="button" class="bt-next" id="boot-next">Astuce suivante</button>
-          </div>
-          <div class="bt-tip-text" id="boot-tip" aria-live="polite"></div>
-        </div>
-        <div class="bt-bar bt-wait" id="boot-bar" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100">
-          <div class="bt-fill" id="boot-fill"></div>
-        </div>
-        <div class="bt-status"><span id="boot-status">Chargement du jeu…</span><span id="boot-pct"></span></div>
-        <button type="button" class="bt-enter" id="boot-enter" disabled>Entrer dans Nostalgia</button>
-      </div>
+      <div class="bt-tip"><b>Astuce</b><div class="bt-tip-text" id="boot-tip"></div></div>
     </div>
     <script>
-      // Astuces de l'écran de chargement : une au hasard, puis une nouvelle toutes les 8 secondes (ou au clic).
+      // Une astuce au hasard pendant l'attente.
       (function () {
         var tips = [
           'La touche <b>M</b> ouvre la carte du monde. Un clic y plante un drapeau, et la boussole en haut à droite te guide jusqu’à lui.',
@@ -123,23 +81,7 @@
           'Un coup critique dépend de l’agilité. Un échec critique, lui, termine ton tour sur-le-champ.',
           'À l’<b>hôtel des ventes</b>, les lots des marchands changent toutes les 10 minutes.'
         ];
-        var el = document.getElementById('boot-tip');
-        var i = Math.floor(Math.random() * tips.length);
-        var timer = 0;
-        function show(next) {
-          i = next % tips.length;
-          el.classList.add('bt-fade');
-          setTimeout(function () {
-            el.innerHTML = tips[i];
-            el.classList.remove('bt-fade');
-          }, el.innerHTML ? 250 : 0);
-          clearInterval(timer);
-          timer = setInterval(function () { show(i + 1); }, 8000);
-        }
-        document.getElementById('boot-next').addEventListener('click', function () { show(i + 1); });
-        el.innerHTML = tips[i];
-        timer = setInterval(function () { show(i + 1); }, 8000);
-        window.__nostalgiaBootStop = function () { clearInterval(timer); };
+        document.getElementById('boot-tip').innerHTML = tips[Math.floor(Math.random() * tips.length)];
       })();
     </script>
     <div id="app"></div>
