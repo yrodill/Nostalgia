@@ -3,62 +3,161 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#2b2119" />
+    <meta name="theme-color" content="#0e0906" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Nostalgia 1.29</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥚</text></svg>" />
     <!--
-      Écran d'attente : écrit ici, et pas dans le code du jeu, pour s'afficher dès les premiers octets de la page,
-      pendant que le reste arrive. L'écran de connexion (src/ui/welcome.ts) prend ensuite sa place : même colonne,
-      mêmes couleurs (src/ui/charte.css, pas encore chargée ici), à changer ensemble.
+      Écran d'attente : écrit ici, pas dans le code du jeu, pour s'afficher dès les premiers octets. L'écran de
+      connexion (src/ui/welcome.ts) prend ensuite sa place. Les trois ambiances (Encre, Nuit, Bois) sont connues
+      avant le premier dessin par le petit script ci-dessous.
     -->
     <script>
-      // Ambiance choisie par le joueur (src/ui/theme.ts), connu avant le premier dessin.
       try {
-        document.documentElement.dataset.theme = localStorage.getItem('nostalgia.theme') === 'pierre' ? 'pierre' : 'bois';
+        var t = localStorage.getItem('nostalgia.theme');
+        if (t === 'pierre') { t = 'nuit'; localStorage.setItem('nostalgia.theme', t); }
+        document.documentElement.dataset.theme = t === 'encre' || t === 'nuit' || t === 'bois' ? t : 'bois';
       } catch (e) {}
     </script>
     <style>
-      :root { --bt-bg: #2b2119; --bt-side: #34291f; --bt-line: #5d4a37; --bt-text: #f4ead6; --bt-soft: #d6c6a9; --bt-gold: #d9b160; --bt-track: #17100b; }
-      :root[data-theme='pierre'] { --bt-bg: #2e312a; --bt-side: #363a31; --bt-line: #5b6250; --bt-text: #f1f1e4; --bt-soft: #d3d7c4; --bt-gold: #d8bb6c; --bt-track: #191b15; }
+      :root {
+        --bt-bg: #0b1018; --bt-bg2: #182230; --bt-text: #f5f1e8; --bt-soft: #b8c3d2; --bt-gold: #f2c35a;
+        --bt-gold-hi: #ffe39a; --bt-gold-lo: #b87a2d; --bt-jewel: #c9f04b; --bt-line: #ffffff14; --bt-glass: rgba(12, 18, 27, 0.72);
+        --bt-glow: rgba(111, 216, 255, 0.16); --bt-world: rgba(12, 22, 34, 0.62);
+      }
+      :root[data-theme='nuit'] {
+        --bt-bg: #0b0e0c; --bt-bg2: #1c241c; --bt-text: #f4f1e4; --bt-soft: #c2c9b8; --bt-gold: #e9c46a;
+        --bt-gold-hi: #ffe39a; --bt-gold-lo: #b07d34; --bt-line: #ffffff14; --bt-glass: rgba(10, 14, 11, 0.74);
+        --bt-glow: rgba(201, 240, 75, 0.12); --bt-world: rgba(10, 15, 11, 0.62);
+      }
+      :root[data-theme='bois'] {
+        --bt-bg: #0e0906; --bt-bg2: #2e1c11; --bt-text: #fbf3e3; --bt-soft: #d9c6aa; --bt-gold: #f2bf62;
+        --bt-gold-hi: #ffe39a; --bt-gold-lo: #b87a2d; --bt-line: #ffe8c81a; --bt-glass: rgba(24, 16, 11, 0.74);
+        --bt-glow: rgba(255, 162, 76, 0.17); --bt-world: rgba(30, 19, 11, 0.6);
+      }
       html, body { margin: 0; height: 100%; background: var(--bt-bg); }
       .bt-screen {
-        position: fixed; inset: 0; z-index: 100000; overflow-y: auto; display: grid; grid-template-columns: clamp(340px, 35vw, 500px) 1fr;
-        background: var(--bt-side); color: var(--bt-text); font: 400 14px/20px 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        position: fixed; inset: 0; z-index: 100000; overflow: hidden; display: grid; place-items: center;
+        color: var(--bt-text); font: 400 15px/22px 'Source Sans 3', 'Segoe UI', Roboto, Arial, sans-serif;
+        background:
+          radial-gradient(90% 70% at 50% 18%, var(--bt-bg2) 0%, var(--bt-bg) 70%),
+          var(--bt-bg);
       }
       .bt-screen * { box-sizing: border-box; }
-      .bt-col { display: flex; flex-direction: column; padding: 44px 48px 28px; background: var(--bt-bg); border-right: 1px solid var(--bt-line); }
-      .bt-title { font: 400 clamp(44px, 4.2vw, 60px) / 1.1 Georgia, 'Times New Roman', serif; color: var(--bt-gold); }
-      .bt-sub { color: var(--bt-soft); }
-      .bt-status { margin-top: 28px; }
-      .bt-bar { position: relative; height: 10px; margin-top: 8px; border-radius: 5px; background: var(--bt-track); overflow: hidden; }
-      .bt-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 30%; border-radius: 5px; background: var(--bt-gold); animation: bt-slide 1.4s ease-in-out infinite; }
-      @keyframes bt-slide { from { left: -30%; } to { left: 100%; } }
-      .bt-tip { align-self: end; max-width: 620px; margin: 32px; padding: 16px 20px; border: 1px solid var(--bt-line); border-radius: 12px; background: var(--bt-bg); }
-      .bt-tip b { color: var(--bt-gold); }
-      .bt-tip-text { margin-top: 6px; font-size: 15px; line-height: 22px; }
-      @media (max-width: 700px), (max-height: 520px) {
-        .bt-screen { display: flex; flex-direction: column; background: var(--bt-bg); }
-        .bt-col { padding: 18px 16px; border: 0; }
-        .bt-title { font-size: 42px; }
-        .bt-tip { align-self: stretch; margin: auto 16px 16px; }
+      .bt-screen.part { opacity: 0; pointer-events: none; transition: opacity 0.38s ease; }
+      .bt-screen.part .bt-emblem, .bt-screen.part .bt-bar i { animation: none; }
+      .bt-bg, .bt-veil { position: absolute; inset: 0; pointer-events: none; }
+      .bt-bg img {
+        width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%;
+        opacity: 0.5; transform: scale(1.04); filter: saturate(0.82) blur(0.6px);
+        mask-image: radial-gradient(85% 80% at 50% 48%, #000 18%, transparent 88%);
       }
-      @media (prefers-reduced-motion: reduce) { .bt-bar i { animation: none; width: 100%; opacity: 0.35; } }
+      .bt-veil {
+        background:
+          radial-gradient(62% 48% at 50% 42%, var(--bt-glow) 0%, transparent 70%),
+          linear-gradient(180deg, transparent 0%, var(--bt-bg) 100%);
+      }
+      .bt-stage {
+        position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;
+        width: min(680px, calc(100% - 40px)); padding-bottom: 4vh; text-align: center;
+      }
+      .bt-emblem {
+        display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 20px;
+        border-radius: 50%; background: radial-gradient(circle at 38% 30%, #33445a 0%, #182230 46%, #0b1018 100%);
+        box-shadow:
+          inset 0 1px 0 #ffffff2e, inset 0 -8px 20px #00000080,
+          0 0 0 1px var(--bt-line), 0 14px 38px #00000099, 0 0 42px var(--bt-glow);
+        animation: bt-float 5.5s ease-in-out infinite;
+      }
+      .bt-emblem svg { width: 58px; height: 58px; overflow: visible; filter: drop-shadow(0 3px 5px #000000aa); }
+      .bt-title {
+        margin: 0; font: 500 clamp(44px, 6.6vw, 82px)/1 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+        letter-spacing: 0.11em; text-transform: uppercase;
+        background: linear-gradient(180deg, #fff6dc 0%, var(--bt-gold-hi) 42%, var(--bt-gold) 62%, var(--bt-gold-lo) 100%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+        filter: drop-shadow(0 3px 0 #00000080) drop-shadow(0 8px 22px #000000b3);
+      }
+      .bt-sub {
+        margin-top: 12px; color: var(--bt-soft); font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase;
+        text-shadow: 0 1px 3px #000000cc;
+      }
+      .bt-progress { width: min(380px, 74vw); margin-top: 42px; }
+      .bt-bar {
+        position: relative; height: 4px; border-radius: 3px; overflow: hidden;
+        background: var(--bt-line); box-shadow: inset 0 1px 2px #000000a6;
+      }
+      .bt-bar i {
+        position: absolute; top: 0; bottom: 0; left: 0; width: 34%; border-radius: 3px;
+        background: linear-gradient(90deg, transparent 0%, var(--bt-jewel) 18%, var(--bt-gold-hi) 58%, var(--bt-gold) 88%, transparent 100%);
+        filter: drop-shadow(0 0 8px #f2c35a70); animation: bt-slide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      .bt-status {
+        margin-top: 14px; color: var(--bt-soft); font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase;
+        text-shadow: 0 1px 2px #000000cc;
+      }
+      .bt-tip {
+        position: absolute; z-index: 2; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+        display: flex; align-items: flex-start; gap: 14px; width: min(720px, calc(100% - 36px));
+        padding: 13px 18px; border-radius: 14px; border: 1px solid var(--bt-line);
+        background: var(--bt-glass); box-shadow: inset 0 1px 0 #ffffff17, 0 16px 40px #00000073;
+        backdrop-filter: blur(12px); text-align: left;
+      }
+      .bt-tip-k {
+        flex: none; margin-top: 1px; padding: 3px 9px; border-radius: 999px;
+        background: linear-gradient(180deg, var(--bt-gold-hi), var(--bt-gold) 55%, var(--bt-gold-lo));
+        box-shadow: inset 0 1px 0 #fffbe8a6, 0 2px 6px #00000066; color: #201603;
+        font-size: 10.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
+      }
+      .bt-tip-text { color: var(--bt-text); font-size: 14px; line-height: 21px; text-shadow: 0 1px 2px #000000b3; }
+      .bt-tip-text b { color: var(--bt-gold-hi); font-weight: 700; }
+      @keyframes bt-slide { from { left: -36%; } to { left: 102%; } }
+      @keyframes bt-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+      @media (max-width: 700px), (max-height: 520px) {
+        .bt-stage { padding-bottom: 18vh; }
+        .bt-emblem { width: 76px; height: 76px; margin-bottom: 16px; }
+        .bt-emblem svg { width: 46px; height: 46px; }
+        .bt-sub { font-size: 12px; }
+        .bt-progress { margin-top: 30px; }
+        .bt-tip { gap: 10px; padding: 11px 13px; }
+        .bt-tip-text { font-size: 13px; line-height: 19px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bt-bar i { animation: none; left: 0; width: 100%; opacity: 0.55; }
+        .bt-emblem { animation: none; }
+      }
     </style>
-    <script type="module" crossorigin src="./assets/index-iPOQGzcw.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-bmzlf7FJ.css">
+    <script type="module" crossorigin src="./assets/index-D6-Ss9C_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CRHNEjf2.css">
   </head>
   <body>
     <div id="boot" class="bt-screen" role="dialog" aria-label="Chargement de Nostalgia">
-      <div class="bt-col">
-        <div class="bt-title">Nostalgia</div>
-        <div class="bt-sub">Le village t’attend.</div>
-        <div class="bt-status" id="boot-status">Chargement du jeu…</div>
-        <div class="bt-bar" role="progressbar" aria-labelledby="boot-status"><i></i></div>
-      </div>
-      <div class="bt-tip"><b>Astuce</b><div class="bt-tip-text" id="boot-tip"></div></div>
+      <div class="bt-bg" aria-hidden="true"><img src="./assets/welcome-village-FZbteemq.webp" alt="" /></div>
+      <div class="bt-veil" aria-hidden="true"></div>
+      <main class="bt-stage">
+        <div class="bt-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="bt-g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffe39a"/><stop offset=".5" stop-color="#f2c35a"/><stop offset="1" stop-color="#b87a2d"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="27" fill="none" stroke="url(#bt-g)" stroke-width="2.4" opacity=".9"/>
+            <circle cx="32" cy="32" r="21.5" fill="none" stroke="url(#bt-g)" stroke-width="1" opacity=".45" stroke-dasharray="2 4"/>
+            <path d="M32 12c8.5 6.2 11.6 12.8 11.6 19.4 0 7.8-5.3 13.4-11.6 19.6-6.3-6.2-11.6-11.8-11.6-19.6C20.4 24.8 23.5 18.2 32 12Z" fill="url(#bt-g)" stroke="#3a2410" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M32 17.5V45M32 27l7-5.5M32 33l-7-5.5M32 39l7-5.5M32 44l-7-5.5" fill="none" stroke="#3a2410" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="2.7" fill="#fff3c4" stroke="#3a2410" stroke-width="1.4"/>
+          </svg>
+        </div>
+        <h1 class="bt-title">Nostalgia</h1>
+        <div class="bt-sub">Le village t’attend</div>
+        <div class="bt-progress">
+          <div class="bt-bar" role="progressbar" aria-labelledby="boot-status"><i></i></div>
+          <div class="bt-status" id="boot-status">Chargement du jeu…</div>
+        </div>
+      </main>
+      <aside class="bt-tip"><span class="bt-tip-k">Astuce</span><div class="bt-tip-text" id="boot-tip"></div></aside>
     </div>
     <script>
       // Une astuce au hasard pendant l'attente.
